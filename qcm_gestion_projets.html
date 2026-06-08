@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QCM — Gestion de Projets | EMSI 4IIR</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0f14;
+    --surface: #151820;
+    --surface2: #1c2030;
+    --border: #2a2f42;
+    --accent: #6c63ff;
+    --accent2: #00d4aa;
+    --warn: #ff6b6b;
+    --gold: #ffd166;
+    --text: #e8eaf6;
+    --muted: #7b82a0;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 24px 16px 60px;
+  }
+
+  /* ── Header ── */
+  header {
+    text-align: center;
+    padding: 40px 0 32px;
+  }
+  .tag {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent2);
+    border: 1px solid var(--accent2);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(1.8rem, 5vw, 2.8rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* ── Nav Tabs ── */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    max-width: 720px;
+    margin: 0 auto 32px;
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 6px;
+    border: 1px solid var(--border);
+  }
+  .tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .tab.active {
+    background: var(--accent);
+    color: #fff;
+  }
+
+  /* ── Mode selector ── */
+  .mode-bar {
+    display: flex;
+    gap: 10px;
+    max-width: 720px;
+    margin: 0 auto 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .mode-btn {
+    padding: 8px 18px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .mode-btn.active {
+    border-color: var(--accent2);
+    color: var(--accent2);
+    background: rgba(0,212,170,.08);
+  }
+
+  /* ── Quiz container ── */
+  .quiz-wrap {
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  /* ── Progress ── */
+  .progress-bar-outer {
+    background: var(--surface2);
+    border-radius: 20px;
+    height: 6px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .progress-bar-inner {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 20px;
+    transition: width .4s ease;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ── Question card ── */
+  .question-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 16px;
+    transition: border-color .3s;
+  }
+  .q-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .q-text {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    color: var(--text);
+  }
+
+  /* ── Options ── */
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all .2s;
+    background: var(--surface2);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    user-select: none;
+  }
+  .option:hover:not(.disabled) { border-color: var(--accent); background: rgba(108,99,255,.1); }
+  .option.selected { border-color: var(--accent); background: rgba(108,99,255,.15); }
+  .option.correct { border-color: var(--accent2); background: rgba(0,212,170,.12); color: var(--accent2); }
+  .option.wrong { border-color: var(--warn); background: rgba(255,107,107,.12); color: var(--warn); }
+  .option.disabled { cursor: default; }
+  .opt-letter {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 600;
+    flex-shrink: 0;
+    transition: all .2s;
+  }
+  .option.correct .opt-letter { background: var(--accent2); color: #000; }
+  .option.wrong .opt-letter { background: var(--warn); color: #fff; }
+  .option.selected:not(.correct):not(.wrong) .opt-letter { background: var(--accent); color: #fff; }
+
+  /* ── Feedback ── */
+  .feedback {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    line-height: 1.5;
+    display: none;
+  }
+  .feedback.show { display: block; }
+  .feedback.ok { background: rgba(0,212,170,.1); border-left: 3px solid var(--accent2); color: var(--accent2); }
+  .feedback.ko { background: rgba(255,107,107,.1); border-left: 3px solid var(--warn); color: #ffb3b3; }
+
+  /* ── V/F Section ── */
+  .vf-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .vf-text { font-size: 15px; font-weight: 500; flex: 1; min-width: 200px; }
+  .vf-btns { display: flex; gap: 8px; }
+  .vf-btn {
+    width: 44px; height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--muted);
+    font-weight: 700;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .vf-btn:hover:not(.disabled) { border-color: var(--accent); color: var(--accent); }
+  .vf-btn.v-sel.correct, .vf-btn.v-sel { background: rgba(0,212,170,.2); border-color: var(--accent2); color: var(--accent2); }
+  .vf-btn.f-sel { background: rgba(255,107,107,.2); border-color: var(--warn); color: var(--warn); }
+  .vf-btn.v-sel.wrong { background: rgba(255,107,107,.2); border-color: var(--warn); color: var(--warn); }
+  .vf-btn.reveal-correct { background: rgba(0,212,170,.15); border-color: var(--accent2); color: var(--accent2); }
+  .vf-badge {
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    margin-top: 6px;
+    width: 100%;
+    color: var(--muted);
+  }
+
+  /* ── Buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 28px;
+    border-radius: 10px;
+    border: none;
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #5a52d4; transform: translateY(-1px); }
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-secondary:hover { border-color: var(--accent); }
+  .btn-success {
+    background: linear-gradient(135deg, #00d4aa, #00b8d4);
+    color: #000;
+  }
+  .action-row {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+
+  /* ── Scoreboard ── */
+  .score-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 40px;
+    text-align: center;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+  .score-big {
+    font-size: 72px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1;
+    margin: 16px 0;
+  }
+  .score-label { color: var(--muted); font-size: 14px; }
+  .score-details {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    margin-top: 24px;
+    flex-wrap: wrap;
+  }
+  .score-stat {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 12px 20px;
+    min-width: 90px;
+  }
+  .score-stat-val { font-size: 24px; font-weight: 700; }
+  .score-stat-key { font-size: 11px; color: var(--muted); font-family: 'JetBrains Mono', monospace; margin-top: 2px; }
+  .ok-val { color: var(--accent2); }
+  .ko-val { color: var(--warn); }
+  .emoji-result { font-size: 40px; margin-bottom: 8px; }
+
+  /* ── Fiche révision ── */
+  .fiche { max-width: 720px; margin: 0 auto; }
+  .fiche-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .fiche-header {
+    padding: 16px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+    background: var(--surface2);
+    transition: background .2s;
+  }
+  .fiche-header:hover { background: rgba(108,99,255,.08); }
+  .fiche-title { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+  .fiche-icon { font-size: 18px; }
+  .fiche-body {
+    padding: 20px;
+    display: none;
+    border-top: 1px solid var(--border);
+  }
+  .fiche-body.open { display: block; }
+  .fiche-body ul { padding-left: 20px; }
+  .fiche-body li { margin-bottom: 8px; font-size: 14px; line-height: 1.6; color: #c8cce8; }
+  .fiche-body p { font-size: 14px; line-height: 1.7; color: #c8cce8; margin-bottom: 10px; }
+  .highlight { color: var(--accent2); font-weight: 600; }
+  .pill {
+    display: inline-block;
+    background: rgba(108,99,255,.15);
+    color: var(--accent);
+    border-radius: 20px;
+    padding: 2px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 2px;
+  }
+  .triangle-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .triangle-item {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .triangle-item .ti-icon { font-size: 24px; margin-bottom: 6px; }
+  .triangle-item .ti-label { font-size: 13px; font-weight: 700; color: var(--accent2); }
+  .triangle-item .ti-desc { font-size: 11px; color: var(--muted); margin-top: 4px; }
+  .chevron { transition: transform .3s; }
+  .chevron.open { transform: rotate(180deg); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th { background: var(--surface2); padding: 10px; text-align: left; color: var(--accent); font-weight: 600; }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; color: #c8cce8; }
+  tr:last-child td { border-bottom: none; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="tag">EMSI Marrakech · 4IIR · Pr. Bennani</div>
+  <h1>Gestion de Projets</h1>
+  <div class="subtitle">Révision interactive · QCM + Vrai/Faux + Fiches</div>
+</header>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('qcm')">📝 QCM</button>
+  <button class="tab" onclick="switchTab('vf')">✅ Vrai / Faux</button>
+  <button class="tab" onclick="switchTab('fiche')">📚 Fiches</button>
+</div>
+
+<!-- ══════════ QCM PANEL ══════════ -->
+<div id="panel-qcm" class="quiz-wrap">
+  <div class="mode-bar">
+    <button class="mode-btn active" onclick="setMode('all')">Tout (30 q.)</button>
+    <button class="mode-btn" onclick="setMode('exam')">Exam type (12 q.)</button>
+    <button class="mode-btn" onclick="setMode('cours')">Cours approfondi</button>
+  </div>
+  <div class="progress-label">
+    <span id="q-counter">Question 1 / 30</span>
+    <span id="q-score-live">Score : 0</span>
+  </div>
+  <div class="progress-bar-outer">
+    <div class="progress-bar-inner" id="prog" style="width:3%"></div>
+  </div>
+  <div id="question-area"></div>
+  <div id="score-area" style="display:none"></div>
+</div>
+
+<!-- ══════════ V/F PANEL ══════════ -->
+<div id="panel-vf" class="quiz-wrap" style="display:none">
+  <div id="vf-area"></div>
+  <div class="action-row">
+    <button class="btn btn-primary" onclick="checkVF()">Vérifier mes réponses</button>
+    <button class="btn btn-secondary" onclick="resetVF()">🔄 Recommencer</button>
+  </div>
+  <div id="vf-score" style="margin-top:16px;font-size:14px;color:var(--muted)"></div>
+</div>
+
+<!-- ══════════ FICHES PANEL ══════════ -->
+<div id="panel-fiche" class="fiche" style="display:none"></div>
+
+<script>
+// ─────────────────────────────────────────────
+//  DATA
+// ─────────────────────────────────────────────
+const QCM = [
+  // === FROM EXAM (12 first) ===
+  {
+    q: "Un projet se caractérise principalement par :",
+    opts: ["Une activité répétitive","Une durée illimitée","Un objectif unique et temporaire","Une absence de contraintes"],
+    ans: 2, expl: "Par définition, un projet a un objectif unique, non répétitif, et une durée finie (début + fin). C'est ce qui le différencie des opérations courantes.", src:"exam"
+  },
+  {
+    q: "Le triptyque fondamental du projet est :",
+    opts: ["Qualité – Risque – Client","Coût – Délai – Qualité","Temps – Communication – Budget","Objectif – Ressources – Motivation"],
+    ans: 1, expl: "Le triangle d'or de la gestion de projet (aussi appelé triptyque ou triple contrainte) est : Coût, Délai, Qualité. Toute modification de l'un impacte les autres.", src:"exam"
+  },
+  {
+    q: "Le document qui formalise les objectifs, le périmètre et les acteurs du projet est :",
+    opts: ["Le planning détaillé","La charte de projet","Le cahier des charges fonctionnel","Le diagramme de Gantt"],
+    ans: 1, expl: "La charte de projet (ou charte projet) officialise le projet : elle définit les objectifs, le périmètre, les parties prenantes et le chef de projet.", src:"exam"
+  },
+  {
+    q: "Une tâche critique :",
+    opts: ["Peut être retardée sans impact","Dispose d'une marge importante","Impacte directement la durée du projet","Est toujours la plus longue"],
+    ans: 2, expl: "Une tâche critique appartient au chemin critique. Sa marge totale est nulle : tout retard sur elle retarde directement la date de fin du projet.", src:"exam"
+  },
+  {
+    q: "Le chef de projet est responsable principalement :",
+    opts: ["De l'exécution technique uniquement","Du contrôle financier de l'entreprise","De la coordination et du pilotage du projet","Du recrutement du personnel"],
+    ans: 2, expl: "Le chef de projet coordonne et pilote : il gère équipe, planning, risques, communication et parties prenantes. Il n'est pas limité au seul volet technique.", src:"exam"
+  },
+  {
+    q: "Le suivi de projet permet :",
+    opts: ["D'arrêter le projet","De comparer prévisions et réalisations","De supprimer les risques","De modifier les objectifs sans validation"],
+    ans: 1, expl: "Le suivi consiste à comparer l'état réel du projet (coûts, délais, avancement) aux prévisions initiales pour détecter et corriger les écarts.", src:"exam"
+  },
+  {
+    q: "Parmi les éléments suivants, lequel ne fait PAS partie des contraintes d'un projet ?",
+    opts: ["Coût","Délai","Qualité","Motivation personnelle"],
+    ans: 3, expl: "Les contraintes classiques d'un projet sont : Coût, Délai et Qualité (triangle d'or). La motivation personnelle est un facteur humain, pas une contrainte projet formelle.", src:"exam"
+  },
+  {
+    q: "Un jalon dans un projet correspond à :",
+    opts: ["Une tâche longue","Un livrable intermédiaire","Un point clé sans durée","Une activité à risque élevé"],
+    ans: 2, expl: "Un jalon (milestone) est un point de contrôle ou de validation. Il marque un événement important du projet. Sa durée est nulle dans le planning.", src:"exam"
+  },
+  {
+    q: "Un changement du périmètre du projet entraîne généralement :",
+    opts: ["Aucun impact","Un impact sur les coûts et délais","Une réduction automatique des risques","Une simplification du projet"],
+    ans: 1, expl: "Toute modification du périmètre (scope creep) a des répercussions sur les coûts et les délais, en raison de l'interdépendance du triangle d'or.", src:"exam"
+  },
+  {
+    q: "Un projet de R&D se caractérise surtout par :",
+    opts: ["Un faible risque","Des résultats connus à l'avance","Une forte incertitude","Une durée très courte"],
+    ans: 2, expl: "La recherche et développement implique une forte incertitude : les résultats, les délais et les coûts sont difficiles à prévoir à l'avance.", src:"exam"
+  },
+  {
+    q: "La phase d'exécution d'un projet consiste principalement à :",
+    opts: ["Identifier les risques","Réaliser les tâches prévues","Valider le projet","Évaluer les performances"],
+    ans: 1, expl: "La phase de réalisation/exécution est celle où les tâches planifiées sont effectivement accomplies par les équipes selon le planning défini.", src:"exam"
+  },
+  {
+    q: "Le cahier des charges est généralement rédigé :",
+    opts: ["Par l'équipe projet uniquement","Après la clôture du projet","En collaboration avec le client","Pendant la phase d'exécution"],
+    ans: 2, expl: "Le CDC est élaboré en collaboration avec le client (maître d'ouvrage). Il décrit les besoins et contraintes auxquels le prestataire doit répondre.", src:"exam"
+  },
+  // === COURS APPROFONDI (18 questions) ===
+  {
+    q: "Selon la norme AFNOR, un projet est :",
+    opts: ["Une tâche répétitive quotidienne","Une démarche spécifique pour structurer méthodiquement une réalité à venir","Un ensemble de processus stabilisés","Une activité sans date de fin"],
+    ans: 1, expl: "L'AFNOR définit le projet comme 'une démarche spécifique qui permet de structurer méthodiquement et progressivement une réalité à venir'.", src:"cours"
+  },
+  {
+    q: "Un objectif S.M.A.R.T. signifie :",
+    opts: ["Simple, Mesurable, Atteignable, Réaliste, Temporel","Spécifique, Mesurable, Atteignable, Réaliste, Temporel","Spécifique, Modifiable, Ambitieux, Rapide, Temporel","Simple, Minimal, Adaptatif, Risqué, Total"],
+    ans: 1, expl: "SMART : Spécifique (clair), Mesurable (quantifiable), Atteignable (réalisable), Réaliste (pertinent), Temporel (délai défini).", src:"cours"
+  },
+  {
+    q: "La différence fondamentale entre une activité 'projet' et une activité 'opération' est :",
+    opts: ["Le projet est toujours plus coûteux","Le projet est temporaire et non répétitif","Les opérations impliquent plus de ressources","Le projet est géré par une équipe permanente"],
+    ans: 1, expl: "Les activités projets sont temporaires, non répétitives et produisent un résultat unique. Les opérations sont courantes, répétitives et continues.", src:"cours"
+  },
+  {
+    q: "Quelle est la première phase du cycle de vie d'un projet ?",
+    opts: ["Initialisation","Réalisation","Avant-projet","Clôture"],
+    ans: 2, expl: "Le cycle de vie comporte 4 phases : Avant-projet (étude d'opportunité/faisabilité), Initialisation, Réalisation & Contrôle, Clôture.", src:"cours"
+  },
+  {
+    q: "La méthode QQOQCP sert à :",
+    opts: ["Planifier les ressources humaines","Accélérer la compréhension d'un problème","Calculer le chemin critique","Élaborer un budget prévisionnel"],
+    ans: 1, expl: "QQOQCP (Qui, Quoi, Où, Quand, Comment, Pourquoi) est un outil d'analyse permettant de bien poser un problème avant de le résoudre.", src:"cours"
+  },
+  {
+    q: "Dans le diagramme d'Ishikawa, les '5M' désignent :",
+    opts: ["Mission, Moyens, Méthodes, Matériaux, Motivation","Main d'œuvre, Matériel, Matière, Méthode, Milieu","Modèle, Mission, Management, Mesure, Marché","Macro, Micro, Moyen, Mini, Maxi"],
+    ans: 1, expl: "Les 5M du diagramme cause-effet (Ishikawa) : Main d'œuvre, Matériel, Matière, Méthode et Milieu. Ils permettent d'identifier les causes potentielles d'un problème.", src:"cours"
+  },
+  {
+    q: "Lors de la phase de clôture du projet, que présente-t-on au client ?",
+    opts: ["Le cahier des charges fonctionnel","Le planning détaillé","Le résultat conforme au cahier des charges ('la recette')","Le rapport de risques"],
+    ans: 2, expl: "La clôture correspond à la livraison finale appelée 'recette' : le chef de projet présente le résultat conforme au CDC et obtient la validation du client.", src:"cours"
+  },
+  {
+    q: "Qu'est-ce qu'une ressource 'disjonctive' ?",
+    opts: ["Une ressource utilisable par plusieurs tâches simultanément","Une ressource non renouvelable","Une ressource utilisable par une seule tâche à la fois","Une ressource financière illimitée"],
+    ans: 2, expl: "Une ressource disjonctive ne peut être utilisée que par une seule tâche à la fois (ex : une machine spécifique). À l'inverse, les ressources cumulatives peuvent être partagées simultanément.", src:"cours"
+  },
+  {
+    q: "Le brainstorming regroupe idéalement :",
+    opts: ["2-3 personnes","8-12 personnes","Plus de 20 personnes","Uniquement des experts"],
+    ans: 1, expl: "Le brainstorming est optimal avec 8 à 12 participants. Les règles : pas de critique, toutes les idées sont bienvenues, égalité entre participants.", src:"cours"
+  },
+  {
+    q: "Quel outil permet de visualiser l'ensemble des causes potentielles d'un problème sous forme d'arêtes de poisson ?",
+    opts: ["Diagramme de Gantt","Diagramme d'Ishikawa","PERT","Méthode des 5S"],
+    ans: 1, expl: "Le diagramme d'Ishikawa (ou cause-effet) est aussi appelé diagramme en arêtes de poisson. Il classe les causes en 5M pour identifier l'origine d'un problème.", src:"cours"
+  },
+  {
+    q: "Les 5S en gestion de projet sont :",
+    opts: ["5 étapes du planning","Seiri, Seiton, Seiso, Seiketsu, Shitsuke","5 phases du cycle de vie","5 types de risques"],
+    ans: 1, expl: "Les 5S (méthode japonaise) : Seiri (débarrasser), Seiton (ranger), Seiso (nettoyer), Seiketsu (ordre/propreté personnelle), Shitsuke (discipline). Outil de productivité.", src:"cours"
+  },
+  {
+    q: "Dans la conduite de réunion, la 1ère étape consiste à :",
+    opts: ["Débuter la réunion","Planifier (objectifs, ordre du jour, convocation)","Diriger les échanges","Conclure et résumer"],
+    ans: 1, expl: "Les 5 étapes de l'efficacité en réunion : 1) Planifier, 2) Débuter, 3) Diriger, 4) Conclure, 5) Assurer le suivi. La planification inclut objectifs, ordre du jour et convocation.", src:"cours"
+  },
+  {
+    q: "Parmi les facteurs positifs de motivation d'une équipe projet, on trouve :",
+    opts: ["Les règlements internes","Le salaire uniquement","La reconnaissance et la responsabilisation","Les relations difficiles avec les supérieurs"],
+    ans: 2, expl: "Selon la théorie de Herzberg appliquée aux projets : la reconnaissance, l'intérêt du travail, la responsabilisation, l'avancement sont des facteurs de motivation positifs.", src:"cours"
+  },
+  {
+    q: "La structure du projet comprend notamment :",
+    opts: ["Seulement un objectif et un budget","Une idée, un cadre, un objectif commun, un découpage, des jalons et des processus décisionnels","Uniquement des ressources humaines","Des activités répétitives et un chef d'équipe"],
+    ans: 1, expl: "Selon le cours, la structure d'un projet inclut : une idée, un cadre, un objectif commun, un découpage, des activités spécifiques, des jalons et des processus décisionnels.", src:"cours"
+  },
+  {
+    q: "Le management de projet vise à :",
+    opts: ["Maximiser les profits à court terme","Appliquer connaissances, compétences et méthodes pour atteindre les attentes des parties prenantes","Réduire le nombre de ressources au minimum","Éviter toute communication avec le client"],
+    ans: 1, expl: "Le management de projet : application des connaissances, compétences, outils et méthodes aux activités d'un projet pour atteindre ou dépasser les attentes des parties prenantes.", src:"cours"
+  },
+  {
+    q: "Qu'est-ce qu'un 'livrable' dans le cycle de vie d'un projet ?",
+    opts: ["Un document de risques","Un résultat tangible et vérifiable marquant la fin d'une phase","Une réunion de suivi","Un rapport budgétaire mensuel"],
+    ans: 1, expl: "Un livrable est un résultat tangible et vérifiable produit à l'issue d'une phase. Il permet de valider l'avancement et de passer à la phase suivante.", src:"cours"
+  },
+  {
+    q: "Un 'multi-projet' se définit comme :",
+    opts: ["Un projet divisé en plusieurs jalons","Un ensemble de projets gérés par une même firme avec des ressources communes","Un projet de très grande taille","Un projet géré par plusieurs entreprises distinctes"],
+    ans: 1, expl: "Un multi-projet est un ensemble de projets gérés par une même firme, partageant une liste de ressources sur une ou plusieurs périodes définies.", src:"cours"
+  },
+  {
+    q: "Parmi les pièges classiques des projets, lequel est mentionné dans le cours ?",
+    opts: ["Un planning trop détaillé","Des responsabilités trop bien définies","L'absence de vraie communication entre exécutants et managers","Un excès de parties prenantes impliquées"],
+    ans: 2, expl: "Le cours liste comme piège majeur : 'l'absence de véritable communication entre les exécutants et les managers du projet', source fréquente d'échecs.", src:"cours"
+  },
+];
+
+const VF_DATA = [
+  { q:"Le chef de projet doit gérer uniquement les aspects techniques.", ans:false, expl:"Faux. Le chef de projet coordonne aussi les ressources humaines, les délais, les risques et la communication avec les parties prenantes." },
+  { q:"Le risque zéro n'existe pas en gestion de projet.", ans:true, expl:"Vrai. Tout projet comporte une incertitude inhérente. La gestion des risques vise à les réduire, pas les éliminer totalement." },
+  { q:"Le suivi permet d'anticiper les dérives du projet.", ans:true, expl:"Vrai. En comparant prévisions et réalisations, le suivi permet de détecter tôt les écarts et de prendre des mesures correctives." },
+  { q:"La phase de planification intervient avant le démarrage du projet.", ans:true, expl:"Vrai. La planification fait partie de la phase d'initialisation, elle précède la réalisation concrète du projet." },
+  { q:"Un projet peut être permanent.", ans:false, expl:"Faux. Par définition, un projet a une durée finie avec une date de début et une date de fin. Ce qui est permanent relève des opérations courantes." },
+  { q:"Le planning est un outil de communication du projet.", ans:true, expl:"Vrai. Le planning permet de communiquer l'état d'avancement, de coordonner les équipes et d'informer les parties prenantes." },
+  { q:"Une dérive des coûts peut impacter la qualité du projet.", ans:true, expl:"Vrai. En raison du triangle d'or (Coût-Délai-Qualité), un dépassement budgétaire force souvent des compromis sur la qualité ou les délais." },
+  { q:"La gestion des risques se fait uniquement à la fin du projet.", ans:false, expl:"Faux. La gestion des risques est continue tout au long du projet, de l'initialisation à la clôture, pas seulement en fin de projet." },
+];
+
+const FICHES = [
+  {
+    icon: "🎯", title: "Définition & Caractéristiques d'un projet",
+    content: `
+      <p><span class="highlight">Définition AFNOR :</span> Démarche spécifique pour structurer méthodiquement une réalité à venir.</p>
+      <p>Un projet se distingue par :</p>
+      <ul>
+        <li>Objectif <strong>unique</strong> et précis</li>
+        <li>Durée <strong>finie</strong> (date début + date fin)</li>
+        <li>Caractère <strong>non répétitif</strong></li>
+        <li>Ressources définies (humaines, matérielles, financières)</li>
+        <li>Incertitude et risques inhérents</li>
+      </ul>
+      <p style="margin-top:12px"><span class="highlight">N'est PAS un projet :</span> toute tâche répétitive, sans délai de fin, ou d'ampleur trop petite.</p>
+    `
+  },
+  {
+    icon: "🔺", title: "Triangle d'or (Triptyque fondamental)",
+    content: `
+      <p>Les 3 contraintes interdépendantes de tout projet :</p>
+      <div class="triangle-grid">
+        <div class="triangle-item"><div class="ti-icon">💰</div><div class="ti-label">COÛT</div><div class="ti-desc">Budget alloué</div></div>
+        <div class="triangle-item"><div class="ti-icon">⏱️</div><div class="ti-label">DÉLAI</div><div class="ti-desc">Planning, jalons</div></div>
+        <div class="triangle-item"><div class="ti-icon">⭐</div><div class="ti-label">QUALITÉ</div><div class="ti-desc">Exigences, standards</div></div>
+      </div>
+      <p style="margin-top:14px">⚠️ Toute modification de l'une des contraintes impacte les deux autres. Ex : réduire le budget → délai plus long ou qualité moindre.</p>
+    `
+  },
+  {
+    icon: "🔄", title: "Cycle de vie du projet (4 phases)",
+    content: `
+      <table>
+        <tr><th>Phase</th><th>Activités clés</th></tr>
+        <tr><td><span class="pill">1</span> Avant-projet</td><td>Étude d'opportunité, étude de faisabilité, cahier des charges initial</td></tr>
+        <tr><td><span class="pill">2</span> Initialisation</td><td>Planification, découpage WBS, estimation coûts, charte de projet</td></tr>
+        <tr><td><span class="pill">3</span> Réalisation & Contrôle</td><td>Exécution des tâches, suivi, gestion des risques, ajustements</td></tr>
+        <tr><td><span class="pill">4</span> Clôture</td><td>Livraison (recette), débriefing, capitalisation des connaissances</td></tr>
+      </table>
+    `
+  },
+  {
+    icon: "📋", title: "Documents clés du projet",
+    content: `
+      <ul>
+        <li><span class="highlight">Cahier des charges (CDC)</span> — Décrit les besoins du client, rédigé en collaboration avec lui. Document contractuel.</li>
+        <li><span class="highlight">Charte de projet</span> — Formalise objectifs, périmètre, acteurs, responsabilités.</li>
+        <li><span class="highlight">Planning / Diagramme de Gantt</span> — Représentation temporelle des tâches et dépendances.</li>
+        <li><span class="highlight">Procès-verbal de réunion</span> — Compte rendu fidèle des décisions et actions à accomplir.</li>
+        <li><span class="highlight">Rapport de clôture</span> — Évaluation finale soumise au comité de pilotage.</li>
+      </ul>
+    `
+  },
+  {
+    icon: "⚠️", title: "Gestion des risques",
+    content: `
+      <p>La gestion des risques est <span class="highlight">continue</span> tout au long du projet (pas seulement à la fin).</p>
+      <ul>
+        <li><strong>Identifier</strong> les risques potentiels</li>
+        <li><strong>Analyser</strong> leur probabilité et impact</li>
+        <li><strong>Planifier</strong> des réponses (évitement, mitigation, transfert, acceptation)</li>
+        <li><strong>Surveiller</strong> et contrôler les risques en continu</li>
+      </ul>
+      <p style="margin-top:10px">⚡ Le risque zéro n'existe pas. Un projet R&D présente toujours une forte incertitude.</p>
+    `
+  },
+  {
+    icon: "👤", title: "Le Chef de projet",
+    content: `
+      <p>Responsable de la <span class="highlight">coordination et du pilotage</span> global du projet. Pas seulement de l'aspect technique !</p>
+      <ul>
+        <li>Gère le planning, les ressources, les risques</li>
+        <li>Assure la communication avec les parties prenantes</li>
+        <li>Coordonne l'équipe projet</li>
+        <li>Rend compte au commanditaire (MOA)</li>
+        <li>Gère les conflits et maintient la motivation</li>
+      </ul>
+    `
+  },
+  {
+    icon: "🛠️", title: "Outils de gestion de projet",
+    content: `
+      <table>
+        <tr><th>Outil</th><th>Utilité</th></tr>
+        <tr><td>Diagramme de Gantt</td><td>Planification visuelle des tâches dans le temps</td></tr>
+        <tr><td>PERT</td><td>Analyse des dépendances et chemin critique</td></tr>
+        <tr><td>QQOQCP</td><td>Analyse et compréhension d'un problème</td></tr>
+        <tr><td>Ishikawa (5M)</td><td>Identification des causes d'un problème</td></tr>
+        <tr><td>Brainstorming</td><td>Génération d'idées en groupe (8-12 pers.)</td></tr>
+        <tr><td>5S</td><td>Organisation et productivité (méthode japonaise)</td></tr>
+        <tr><td>5 Pourquoi</td><td>Identifier la cause première d'un problème</td></tr>
+      </table>
+    `
+  },
+  {
+    icon: "📐", title: "Tâches critiques & Chemin critique",
+    content: `
+      <p><span class="highlight">Tâche critique</span> = marge totale nulle. Tout retard retarde le projet.</p>
+      <p><span class="highlight">Chemin critique</span> = séquence de tâches critiques définissant la durée minimale du projet.</p>
+      <ul>
+        <li>Une tâche critique <strong>n'a pas de marge</strong></li>
+        <li>Elle n'est pas forcément la plus longue</li>
+        <li>La durée du projet = durée du chemin critique</li>
+        <li>Il peut exister <strong>plusieurs chemins critiques</strong></li>
+      </ul>
+      <p style="margin-top:10px"><span class="highlight">Jalon</span> = point clé de contrôle, durée nulle dans le planning.</p>
+    `
+  },
+];
+
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+let mode = 'all';
+let questions = [];
+let current = 0;
+let score = 0;
+let answered = false;
+let vfAnswers = {};
+
+// ─────────────────────────────────────────────
+//  TABS
+// ─────────────────────────────────────────────
+function switchTab(t) {
+  ['qcm','vf','fiche'].forEach(p => {
+    document.getElementById('panel-'+p).style.display = 'none';
+  });
+  document.getElementById('panel-'+t).style.display = 'block';
+  document.querySelectorAll('.tab').forEach((b,i) => {
+    b.classList.toggle('active', ['qcm','vf','fiche'][i] === t);
+  });
+  if (t === 'vf') renderVF();
+  if (t === 'fiche') renderFiches();
+}
+
+// ─────────────────────────────────────────────
+//  QCM
+// ─────────────────────────────────────────────
+function setMode(m) {
+  mode = m;
+  document.querySelectorAll('.mode-btn').forEach((b,i) => {
+    b.classList.toggle('active', ['all','exam','cours'][i] === m);
+  });
+  startQuiz();
+}
+
+function startQuiz() {
+  let pool = mode === 'exam' ? QCM.filter(q=>q.src==='exam') :
+             mode === 'cours' ? QCM.filter(q=>q.src==='cours') : [...QCM];
+  questions = shuffle(pool);
+  current = 0; score = 0; answered = false;
+  document.getElementById('score-area').style.display = 'none';
+  document.getElementById('question-area').style.display = 'block';
+  document.querySelector('.progress-label').style.display = 'flex';
+  document.querySelector('.progress-bar-outer').style.display = 'block';
+  document.querySelector('.mode-bar').style.display = 'flex';
+  renderQ();
+}
+
+function renderQ() {
+  const q = questions[current];
+  const total = questions.length;
+  document.getElementById('q-counter').textContent = `Question ${current+1} / ${total}`;
+  document.getElementById('q-score-live').textContent = `Score : ${score}`;
+  document.getElementById('prog').style.width = `${((current)/total*100).toFixed(0)}%`;
+  answered = false;
+
+  const letters = ['A','B','C','D'];
+  const optsHTML = q.opts.map((o,i) => `
+    <div class="option" id="opt-${i}" onclick="choose(${i})">
+      <div class="opt-letter">${letters[i]}</div>
+      <span>${o}</span>
+    </div>`).join('');
+
+  document.getElementById('question-area').innerHTML = `
+    <div class="question-card">
+      <div class="q-meta">${q.src === 'exam' ? '📝 Type Examen' : '📖 Cours approfondi'}</div>
+      <div class="q-text">${q.q}</div>
+      <div class="options">${optsHTML}</div>
+      <div class="feedback" id="fb"></div>
+    </div>
+    <div class="action-row">
+      <button class="btn btn-secondary" id="btn-next" style="display:none" onclick="nextQ()">
+        ${current < questions.length - 1 ? 'Question suivante →' : '🏁 Voir mon score'}
+      </button>
+      <button class="btn btn-secondary" onclick="startQuiz()">🔄 Recommencer</button>
+    </div>
+  `;
+}
+
+function choose(idx) {
+  if (answered) return;
+  answered = true;
+  const q = questions[current];
+  const opts = document.querySelectorAll('.option');
+  opts.forEach(o => o.classList.add('disabled'));
+  const fb = document.getElementById('fb');
+
+  if (idx === q.ans) {
+    opts[idx].classList.add('correct');
+    fb.className = 'feedback show ok';
+    fb.textContent = '✅ ' + q.expl;
+    score++;
+  } else {
+    opts[idx].classList.add('wrong');
+    opts[q.ans].classList.add('correct');
+    fb.className = 'feedback show ko';
+    fb.textContent = '❌ Bonne réponse : ' + q.opts[q.ans] + ' — ' + q.expl;
+  }
+  document.getElementById('q-score-live').textContent = `Score : ${score}`;
+  document.getElementById('btn-next').style.display = 'inline-flex';
+}
+
+function nextQ() {
+  current++;
+  if (current >= questions.length) {
+    showScore();
+  } else {
+    renderQ();
+  }
+}
+
+function showScore() {
+  document.getElementById('question-area').style.display = 'none';
+  document.querySelector('.progress-label').style.display = 'none';
+  document.querySelector('.progress-bar-outer').style.display = 'none';
+  const total = questions.length;
+  const pct = Math.round(score/total*100);
+  let emoji = pct >= 80 ? '🏆' : pct >= 60 ? '👍' : pct >= 40 ? '😐' : '💪';
+  let msg = pct >= 80 ? 'Excellent !' : pct >= 60 ? 'Bien joué !' : pct >= 40 ? 'Peut mieux faire' : 'Encore un effort !';
+  document.getElementById('score-area').style.display = 'block';
+  document.getElementById('score-area').innerHTML = `
+    <div class="score-card">
+      <div class="emoji-result">${emoji}</div>
+      <div class="score-label">${msg}</div>
+      <div class="score-big">${pct}%</div>
+      <div class="score-label">${score} bonnes réponses sur ${total}</div>
+      <div class="score-details">
+        <div class="score-stat"><div class="score-stat-val ok-val">${score}</div><div class="score-stat-key">CORRECTES</div></div>
+        <div class="score-stat"><div class="score-stat-val ko-val">${total-score}</div><div class="score-stat-key">INCORRECTES</div></div>
+        <div class="score-stat"><div class="score-stat-val">${total}</div><div class="score-stat-key">TOTAL</div></div>
+      </div>
+      <div class="action-row" style="justify-content:center;margin-top:24px">
+        <button class="btn btn-primary" onclick="startQuiz()">🔄 Recommencer</button>
+        <button class="btn btn-secondary" onclick="setMode('exam')">📝 Mode examen</button>
+      </div>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────
+//  V/F
+// ─────────────────────────────────────────────
+function renderVF() {
+  const area = document.getElementById('vf-area');
+  area.innerHTML = VF_DATA.map((item, i) => `
+    <div class="vf-card" id="vfc-${i}">
+      <div>
+        <div class="vf-text">${item.q}</div>
+        <div class="vf-badge" id="vf-expl-${i}" style="display:none"></div>
+      </div>
+      <div class="vf-btns">
+        <button class="vf-btn" id="vf-v-${i}" onclick="selectVF(${i},true)">V</button>
+        <button class="vf-btn" id="vf-f-${i}" onclick="selectVF(${i},false)">F</button>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('vf-score').textContent = '';
+}
+
+function selectVF(i, val) {
+  vfAnswers[i] = val;
+  document.getElementById(`vf-v-${i}`).className = 'vf-btn' + (val ? ' v-sel' : '');
+  document.getElementById(`vf-f-${i}`).className = 'vf-btn' + (!val ? ' f-sel' : '');
+}
+
+function checkVF() {
+  let ok = 0;
+  VF_DATA.forEach((item, i) => {
+    const userAns = vfAnswers[i];
+    const vBtn = document.getElementById(`vf-v-${i}`);
+    const fBtn = document.getElementById(`vf-f-${i}`);
+    const expl = document.getElementById(`vf-expl-${i}`);
+    vBtn.classList.add('disabled'); fBtn.classList.add('disabled');
+    if (userAns === undefined) {
+      // not answered — reveal correct
+      if (item.ans) vBtn.classList.add('reveal-correct');
+      else fBtn.classList.add('reveal-correct');
+    } else if (userAns === item.ans) {
+      ok++;
+    } else {
+      // wrong — reveal correct
+      if (item.ans) {
+        vBtn.classList.add('reveal-correct');
+        fBtn.className = 'vf-btn f-sel disabled';
+      } else {
+        fBtn.classList.add('reveal-correct');
+        vBtn.className = 'vf-btn v-sel wrong disabled';
+      }
+    }
+    expl.style.display = 'block';
+    expl.textContent = item.expl;
+  });
+  const pct = Math.round(ok/VF_DATA.length*100);
+  document.getElementById('vf-score').innerHTML = `
+    <strong style="color:var(--accent2)">${ok}/${VF_DATA.length} correctes (${pct}%)</strong>`;
+}
+
+function resetVF() {
+  vfAnswers = {};
+  document.querySelectorAll('.vf-btn').forEach(b => {
+    b.className = 'vf-btn';
+  });
+  document.querySelectorAll('[id^="vf-expl-"]').forEach(e => e.style.display='none');
+  document.getElementById('vf-score').textContent = '';
+}
+
+// ─────────────────────────────────────────────
+//  FICHES
+// ─────────────────────────────────────────────
+function renderFiches() {
+  const container = document.getElementById('panel-fiche');
+  container.innerHTML = FICHES.map((f, i) => `
+    <div class="fiche-section">
+      <div class="fiche-header" onclick="toggleFiche(${i})">
+        <div class="fiche-title">
+          <span class="fiche-icon">${f.icon}</span>
+          ${f.title}
+        </div>
+        <svg class="chevron" id="chev-${i}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+      </div>
+      <div class="fiche-body" id="fiche-body-${i}">${f.content}</div>
+    </div>
+  `).join('');
+}
+
+function toggleFiche(i) {
+  const body = document.getElementById(`fiche-body-${i}`);
+  const chev = document.getElementById(`chev-${i}`);
+  body.classList.toggle('open');
+  chev.classList.toggle('open');
+}
+
+// ─────────────────────────────────────────────
+//  UTILS
+// ─────────────────────────────────────────────
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+startQuiz();
+</script>
+</body>
+</html>
